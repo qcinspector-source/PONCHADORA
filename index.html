@@ -283,7 +283,8 @@ var PV_QUERY = (function () {
   var q = Object.fromEntries(new URLSearchParams(location.search)), cfg = {};
   try { cfg = JSON.parse(localStorage.getItem('pv_kiosco_cfg') || '{}'); } catch (e) {}
   if (q.api && q.k) { cfg = { api: q.api, k: q.k }; try { localStorage.setItem('pv_kiosco_cfg', JSON.stringify(cfg)); } catch (e) {} history.replaceState(null, '', location.pathname); }
-  return { api: cfg.api || '', k: cfg.k || '' };
+  var api = String(cfg.api || '').replace(/\/a\/macros\/[^\/]+\/s\//, '/macros/s/').replace(/\/a\/[^\/]+\/macros\/s\//, '/macros/s/');   // sin el dominio de Workspace: entra sin cuenta
+  return { api: api, k: cfg.k || '' };
 })();
 </script>
   <div class="kwrap">
@@ -299,6 +300,7 @@ var PV_QUERY = (function () {
     </div>
     <div id="admin"></div>
   </div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
   <script>
 /* ===== Diccionario ES / EN =====
    Para agregar un texto nuevo: una línea con la clave y sus dos versiones. {x} = valor que se rellena. */
@@ -650,6 +652,8 @@ var I18N = {
   'ks_ext_link': ['Abre este enlace en la tablet de la ponchadora (una sola vez: se queda guardado)', 'Open this link on the kiosk tablet (only once: it is remembered)'], 'ks_ext_nolink': ['Primero escribe la dirección de GitHub y guarda.', 'First type the GitHub address and save.'],
   'ks_ext_copy': ['Copiar enlace', 'Copy link'], 'ks_ext_copied': ['Enlace copiado', 'Link copied'], 'ks_ext_admin': ['Administración', 'Administration'], 'ks_ext_code_ask': ['Código de administración', 'Admin code'],
   'ks_ext_bad': ['Código incorrecto', 'Wrong code'], 'ks_ext_exit': ['Salir de administración', 'Exit administration'], 'ks_ext_setup': ['Esta pantalla no está configurada. Abre el enlace que da la intranet en Ponchadora → 🌐 Ponchadora en GitHub.', 'This screen is not set up. Open the link given by the intranet in Kiosk → 🌐 Kiosk on GitHub.'],
+  'ks_ext_qr_h': ['En cada tablet o celular que vaya a ser ponchadora, escanea este QR con la cámara (o abre el enlace copiado) una sola vez. Cada equipo guarda su configuración; abrir solo la dirección corta en un equipo nuevo dice "no está configurada".', 'On each tablet or phone that will be a kiosk, scan this QR with the camera (or open the copied link) once. Each device keeps its own setup; opening only the short address on a new device says "not set up".'],
+  'ks_ext_nocam': ['La cámara en vivo está bloqueada en este equipo, por eso pide foto. Toca el candado (o "aA") junto a la dirección → Cámara → Permitir, y recarga. En Ajustes del equipo revisa también que el navegador tenga permiso de cámara.', 'The live camera is blocked on this device, that is why it asks for a photo. Tap the lock (or "aA") next to the address → Camera → Allow, and reload. Also check in the device Settings that the browser has camera permission.'],
   'ks_tap': ['Tócame para ponchar', 'Tap me to clock in'], 'ks_tap_h': ['Toca el botón verde, tómate la foto y verás tu número de ponche', 'Tap the green button, take your photo and you will see your punch number'],
   'ks_reading': ['Reconociendo…', 'Recognizing…'], 'ks_nf': ['No se vio bien la cara. Toca otra vez y mira de frente, con buena luz.', 'Face not clear. Tap again and look straight, with good light.'],
   'ks_e_photo': ['No se pudo leer la foto.', 'Could not read the photo.'], 'ks_enroll_next': ['Bien. Toca el botón verde para la siguiente foto (mueve un poco la cara).', 'Good. Tap the green button for the next photo (move your face a little).'],
@@ -2034,7 +2038,11 @@ function run(fn, payload) {
       setInterval(function () { cargarDatos().catch(function () {}); }, 10 * 60 * 1000);   // empleados nuevos sin recargar
       setInterval(function () { run('getKioscoAsig', { k: PV_QUERY.k || '', code: KS.code || '' }).then(function (a) { KS.d.asig = a.asig; if (a.ver && a.ver !== KS.d.ver) cargarDatos().catch(function () {}); }).catch(function () {}); }, 30 * 1000);   // caras nuevas o borradas: se recarga la lista sola   // si lo mueven de proyecto, el número cambia
     }).catch(function (e) {
-      if (e && e.cam && typeof faceapi !== 'undefined' && KS.d) { modoFoto(); return; }   // Google ya no deja abrir la cámara en vivo dentro de Apps Script: se ponchea con foto
+      if (e && e.cam && typeof faceapi !== 'undefined' && KS.d) {
+        modoFoto();
+        if (window.PV_EXT) { var mm = el('div', 'msg', '⚠️ ' + t('ks_ext_nocam')); $('stage').after(mm); }   // en GitHub la cámara en vivo sí se puede: falta dar el permiso
+        return;
+      }   // Google ya no deja abrir la cámara en vivo dentro de Apps Script: se ponchea con foto
       hint(''); var m = el('div', 'msg', '⚠️ ' + (e && e.name === 'NotAllowedError' ? t('ks_e_cam') : (e.message || e))); $('stage').after(m);
       if (!KS.d) cargarDatos().catch(function () {});
     });
@@ -2092,10 +2100,14 @@ function run(fn, payload) {
     dlg.appendChild(el('p', 'muted', t('ks_ext_code_h')));
     var l3 = el('div'); l3.style.cssText = 'font-weight:800;margin:14px 0 4px'; l3.textContent = '3. ' + t('ks_ext_link'); dlg.appendChild(l3);
     var lk = el('textarea'); lk.readOnly = true; lk.style.cssText = 'width:100%;min-height:70px;padding:10px;border:1.5px solid #cbd5e1;border-radius:10px;font:12px monospace'; lk.value = x.enlace || t('ks_ext_nolink'); dlg.appendChild(lk);
+    var qr = el('div'); qr.style.cssText = 'display:flex;gap:14px;align-items:center;margin-top:10px'; var qb = el('div'); qb.style.cssText = 'width:170px;height:170px;flex-shrink:0';
+    qr.appendChild(qb); qr.appendChild(el('p', 'muted', t('ks_ext_qr_h'))); dlg.appendChild(qr);
+    function pintaQR(link) { qb.innerHTML = link ? pvQrSvg(link) : ''; qr.style.display = link ? 'flex' : 'none'; }
+    pintaQR(x.enlace);
     var f = el('div'); f.style.cssText = 'display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap';
     var cp = el('button', 'btn soft', '📋 ' + t('ks_ext_copy')), sv = el('button', 'btn accent', t('save')), cl = el('button', 'btn ghost', t('close')); cp.type = sv.type = cl.type = 'button';
     [cl, cp, sv].forEach(function (b) { f.appendChild(b); }); dlg.appendChild(f);
-    function pinta(r) { KS.d.ext = r; cv.textContent = r.codigo || '—'; nc.textContent = r.codigo ? '♻️ ' + t('ks_ext_newcode') : '🔑 ' + t('ks_ext_gencode'); lk.value = r.enlace || t('ks_ext_nolink'); }
+    function pinta(r) { KS.d.ext = r; cv.textContent = r.codigo || '—'; nc.textContent = r.codigo ? '♻️ ' + t('ks_ext_newcode') : '🔑 ' + t('ks_ext_gencode'); lk.value = r.enlace || t('ks_ext_nolink'); pintaQR(r.enlace); }
     nc.addEventListener('click', function () { ask(t('ks_ext_newcode_q')).then(function (y) { if (y) run('setKioscoExterno', { nuevoCodigo: true }).then(pinta).catch(function (e) { toast(e.message, 'err'); }); }); });
     sv.addEventListener('click', function () { run('setKioscoExterno', { url: u.value }).then(function (r) { pinta(r); toast(t('saved'), 'ok'); }).catch(function (e) { toast(e.message, 'err'); }); });
     cp.addEventListener('click', function () { lk.select(); try { document.execCommand('copy'); toast(t('ks_ext_copied'), 'ok'); } catch (e) {} });
