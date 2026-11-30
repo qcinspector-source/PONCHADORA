@@ -248,18 +248,40 @@ function pvLogo(opts) {
     .stage #fotoVista { width:100%; height:100%; object-fit:cover; transform:scaleX(-1); display:none; }
     .kbig { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); border:none; border-radius:28px; background:#22C55E; color:#fff; font:inherit; font-weight:900; font-size:clamp(22px,4vw,40px); padding:28px 44px; box-shadow:0 18px 40px rgba(0,0,0,.35); cursor:pointer; z-index:3; }
     .kbig:disabled { opacity:.6; }
-    .stage .card.on ~ .kbig { display:none; }   /* mientras se ve la información de la persona, el botón no estorba */
-    .stage.foto .card { cursor:pointer; }
     .stage video { width:100%; height:100%; object-fit:cover; transform:scaleX(-1); display:block; }
     .stage canvas { position:absolute; inset:0; width:100%; height:100%; transform:scaleX(-1); pointer-events:none; }
     .hint { position:absolute; left:50%; bottom:18px; transform:translateX(-50%); background:rgba(11,18,32,.72); padding:10px 18px; border-radius:999px; font-weight:800; font-size:clamp(15px,2vw,22px); white-space:nowrap; }
-    .card { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%) scale(.9); opacity:0; transition:all .25s; background:#fff; color:#0B1220; border-radius:28px; padding:26px 34px; display:flex; gap:24px; align-items:center; box-shadow:0 30px 80px rgba(0,0,0,.5); min-width:min(640px,92%); }
-    .card.on { opacity:1; transform:translate(-50%,-50%) scale(1); }
-    .card img { width:120px; height:120px; border-radius:22px; object-fit:cover; background:#EEF2F7; flex-shrink:0; }
-    .card .nm { font-size:clamp(22px,3vw,34px); font-weight:900; line-height:1.1; }
-    .card .lb { font-size:15px; font-weight:800; color:#64748B; text-transform:uppercase; letter-spacing:.06em; margin-top:10px; }
-    .card .num { font-size:clamp(64px,10vw,120px); font-weight:900; line-height:1; color:#1D4ED8; letter-spacing:.02em; }
-    .card.unk .num { font-size:clamp(26px,3vw,36px); color:#B45309; }
+    /* ===== Tarjeta de la persona: grande al centro; al tocarla se va a la esquina (el siguiente ya puede ponchar) y al tocarla otra vez regresa ===== */
+    .card { --ac:#16A34A; --acs:#DCFCE7; position:absolute; left:50%; top:50%; width:min(640px,92%); transform:translate(-50%,-50%) scale(.92); opacity:0; pointer-events:none; z-index:4; cursor:pointer;
+      background:linear-gradient(180deg,#fff 0%,#F8FAFC 100%); color:#0B1220; border-radius:30px; padding:24px 28px 18px; display:flex; flex-direction:column; gap:16px;
+      box-shadow:0 30px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.6) inset; border-top:8px solid var(--ac); transition:transform .35s cubic-bezier(.2,.9,.3,1.2), opacity .25s, width .35s, padding .35s, top .35s, left .35s, border-radius .35s; }
+    .card.on { opacity:1; pointer-events:auto; transform:translate(-50%,-50%) scale(1); }
+    .card.warn { --ac:#D97706; --acs:#FEF3C7; } .card.unk { --ac:#DC2626; --acs:#FEE2E2; }
+    .card .c-top { display:flex; gap:18px; align-items:center; }
+    .card .c-ph { position:relative; flex-shrink:0; }
+    .card img { width:104px; height:104px; border-radius:50%; object-fit:cover; background:#EEF2F7; display:block; box-shadow:0 0 0 5px #fff, 0 0 0 9px var(--ac); }
+    .card .c-ok { position:absolute; right:-4px; bottom:-4px; width:34px; height:34px; border-radius:50%; background:var(--ac); color:#fff; display:grid; place-items:center; font-weight:900; font-size:18px; box-shadow:0 0 0 4px #fff; }
+    .card .c-who { min-width:0; }
+    .card .c-hi { font-size:16px; font-weight:800; color:var(--ac); }
+    .card .nm { font-size:clamp(24px,3vw,34px); font-weight:900; line-height:1.08; letter-spacing:-.01em; overflow-wrap:anywhere; }
+    .card .c-chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+    .card .c-chips span { background:#EEF2F7; color:#334155; border-radius:999px; padding:4px 11px; font-size:13px; font-weight:800; }
+    .card .c-chips span.p { background:var(--acs); color:#0B1220; }
+    .card .c-numbox { background:var(--acs); border-radius:22px; padding:14px 18px 10px; text-align:center; }
+    .card .lb { font-size:13px; font-weight:900; color:#475569; text-transform:uppercase; letter-spacing:.12em; }
+    .card .num { font-size:clamp(70px,11vw,128px); font-weight:900; line-height:1; color:#0B1220; letter-spacing:.06em; font-variant-numeric:tabular-nums; }
+    .card.warn .num, .card.unk .num { font-size:clamp(24px,3vw,34px); letter-spacing:0; padding:10px 0 6px; color:#7C2D12; }
+    .card .c-foot { display:flex; justify-content:space-between; align-items:center; gap:10px; font-weight:800; font-size:15px; color:var(--ac); }
+    .card .c-tap { color:#94A3B8; font-size:12.5px; font-weight:700; }
+    /* minimizada en la esquina */
+    .card.mini { top:16px; left:calc(100% - 16px); width:min(330px,60%); transform:translate(-100%,0) scale(1); padding:10px 14px; gap:6px; border-radius:20px; border-top-width:0; border-left:6px solid var(--ac); }
+    .card.mini .c-top { gap:10px; } .card.mini img { width:44px; height:44px; box-shadow:0 0 0 2px #fff, 0 0 0 4px var(--ac); }
+    .card.mini .c-ok, .card.mini .c-hi, .card.mini .c-chips, .card.mini .c-foot, .card.mini .lb { display:none; }
+    .card.mini .nm { font-size:16px; }
+    .card.mini .c-numbox { position:absolute; right:12px; top:50%; transform:translateY(-50%); padding:4px 12px; border-radius:12px; }
+    .card.mini .num { font-size:30px; letter-spacing:.03em; } .card.mini.warn .num, .card.mini.unk .num { font-size:13px; padding:0; }
+    .card.mini .c-who { padding-right:96px; }
+    .stage .card.on:not(.mini) ~ .kbig { display:none; }
     .clock { font-size:clamp(28px,4vw,48px); font-weight:900; font-variant-numeric:tabular-nums; }
     .msg { background:rgba(255,255,255,.08); border-radius:16px; padding:14px 18px; font-weight:700; }
     .adm { background:#fff; color:var(--ink); border-radius:20px; padding:16px 18px; display:flex; flex-direction:column; gap:10px; }
@@ -296,7 +318,12 @@ var PV_QUERY = (function () {
     <div class="stage" id="stage">
       <video id="vid" autoplay muted playsinline></video><canvas id="cv"></canvas>
       <div class="hint" id="hint"></div>
-      <div class="card" id="card"><img id="cFoto" alt=""><div><div class="nm" id="cNom"></div><div class="lb" id="cLb"></div><div class="num" id="cNum"></div></div></div>
+      <div class="card" id="card" role="button" tabindex="0">
+        <div class="c-top"><div class="c-ph"><img id="cFoto" alt=""><span class="c-ok" id="cIco">✓</span></div>
+          <div class="c-who"><div class="c-hi" id="cHi"></div><div class="nm" id="cNom"></div><div class="c-chips" id="cChips"></div></div></div>
+        <div class="c-numbox"><div class="lb" id="cLb"></div><div class="num" id="cNum"></div></div>
+        <div class="c-foot"><span id="cMsg"></span><span class="c-tap" id="cTap"></span></div>
+      </div>
     </div>
     <div id="admin"></div>
   </div>
@@ -654,6 +681,7 @@ var I18N = {
   'ks_ext_bad': ['Código incorrecto', 'Wrong code'], 'ks_ext_exit': ['Salir de administración', 'Exit administration'], 'ks_ext_setup': ['Esta pantalla no está configurada. Abre el enlace que da la intranet en Ponchadora → 🌐 Ponchadora en GitHub.', 'This screen is not set up. Open the link given by the intranet in Kiosk → 🌐 Kiosk on GitHub.'],
   'ks_ext_qr_h': ['En cada tablet o celular que vaya a ser ponchadora, escanea este QR con la cámara (o abre el enlace copiado) una sola vez. Cada equipo guarda su configuración; abrir solo la dirección corta en un equipo nuevo dice "no está configurada".', 'On each tablet or phone that will be a kiosk, scan this QR with the camera (or open the copied link) once. Each device keeps its own setup; opening only the short address on a new device says "not set up".'],
   'ks_ext_nocam': ['La cámara en vivo está bloqueada en este equipo, por eso pide foto. Toca el candado (o "aA") junto a la dirección → Cámara → Permitir, y recarga. En Ajustes del equipo revisa también que el navegador tenga permiso de cámara.', 'The live camera is blocked on this device, that is why it asks for a photo. Tap the lock (or "aA") next to the address → Camera → Allow, and reload. Also check in the device Settings that the browser has camera permission.'],
+  'ks_tap_min': ['Toca la tarjeta para pasarla a la esquina', 'Tap the card to move it to the corner'],
   'ks_tap': ['Tócame para ponchar', 'Tap me to clock in'], 'ks_tap_h': ['Toca el botón verde, tómate la foto y verás tu número de ponche', 'Tap the green button, take your photo and you will see your punch number'],
   'ks_reading': ['Reconociendo…', 'Recognizing…'], 'ks_nf': ['No se vio bien la cara. Toca otra vez y mira de frente, con buena luz.', 'Face not clear. Tap again and look straight, with good light.'],
   'ks_e_photo': ['No se pudo leer la foto.', 'Could not read the photo.'], 'ks_enroll_next': ['Bien. Toca el botón verde para la siguiente foto (mueve un poco la cara).', 'Good. Tap the green button for the next photo (move your face a little).'],
@@ -2082,7 +2110,7 @@ function run(fn, payload) {
     function autoOff() {
         clearTimeout(KS.tOff); KS.tOff = setTimeout(function () { ocultar(); ph.style.display = 'none'; hint('📸 ' + t('ks_tap_h')); }, (KS.d.segundos || 8) * 1000);
     }
-    $('card').addEventListener('click', function () { clearTimeout(KS.tOff); ocultar(); ph.style.display = 'none'; hint('📸 ' + t('ks_tap_h')); });   // tocar la tarjeta la cierra: el siguiente ya puede ponchar
+    KS.autoOff = autoOff;
     hint('📸 ' + t('ks_tap_h'));
     if (KS.d && KS.d.admin) toast(t('ks_photo_mode'), 'warn', 9000);
   }
@@ -2147,21 +2175,39 @@ function run(fn, payload) {
   function mostrar(id, dist) {
     var e = KS.porId[id], c = $('card'), now = Date.now();
     KS.hideAt = now + (KS.d.segundos || 8) * 1000;
-    if (KS.showing === id && c.classList.contains('on')) return;
-    KS.showing = id; c.classList.toggle('unk', !e);
+    if (KS.showing === id && c.classList.contains('on')) return;   // la misma persona: se queda como está (al centro o en la esquina)
+    KS.showing = id; c.classList.remove('mini', 'warn', 'unk');     // otra persona: la tarjeta vuelve al centro
+    var chips = $('cChips'); clearNode(chips);
+    var hora = new Date().toLocaleTimeString(LANG === 'en' ? 'en-US' : 'es-MX', { hour: '2-digit', minute: '2-digit' });
     if (e) {
       $('cFoto').src = e.foto || avatar(e.nombre); imgFallback($('cFoto'), e.nombre);
-      $('cNom').textContent = t('ks_hi', { n: e.nombre.split(' ')[0] }) + ' · ' + e.nombre;
+      $('cHi').textContent = t('ks_hi', { n: e.nombre.split(' ')[0] }) + ' 👋'; $('cNom').textContent = e.nombre;
       var a = (KS.d.asig || {})[id];   // su número de ponche = el código del proyecto que le tocó hoy en el Distribuidor
-      if (a && !a.ausente && a.codigo) { $('cLb').textContent = t('ks_your_num') + ' · ' + a.proyecto + (a.proceso ? ' · ' + a.proceso : ''); $('cNum').textContent = a.codigo; hint('✅ ' + t('ks_punch_now')); }
-      else { $('cLb').textContent = a && a.ausente ? t('ks_absent') : t('ks_no_asig'); $('cNum').textContent = t('ks_ask_sup'); hint(''); }
-      $('card').classList.toggle('unk', !(a && !a.ausente && a.codigo));
+      if (a && !a.ausente && a.codigo) {
+        [a.proyecto, a.proceso].filter(Boolean).forEach(function (x, i) { chips.appendChild(el('span', i ? null : 'p', (i ? '⚙️ ' : '🏗️ ') + x)); });
+        $('cLb').textContent = t('ks_your_num'); $('cNum').textContent = a.codigo; $('cIco').textContent = '✓';
+        $('cMsg').textContent = '✅ ' + t('ks_punch_now') + ' · ' + hora; hint('✅ ' + t('ks_punch_now'));
+      } else {
+        c.classList.add('warn'); $('cIco').textContent = '!';
+        $('cLb').textContent = ''; $('cNum').textContent = a && a.ausente ? t('ks_absent') : t('ks_no_asig');
+        $('cMsg').textContent = '👉 ' + t('ks_ask_sup'); hint('');
+      }
     } else {
-      $('cFoto').src = avatar('?'); $('cNom').textContent = t('ks_unknown'); $('cLb').textContent = ''; $('cNum').textContent = t('ks_ask_hr'); hint('');
+      c.classList.add('unk'); $('cIco').textContent = '?';
+      $('cFoto').src = avatar('?'); $('cHi').textContent = ''; $('cNom').textContent = t('ks_unknown'); $('cLb').textContent = ''; $('cNum').textContent = t('ks_ask_hr'); $('cMsg').textContent = ''; hint('');
     }
+    $('cTap').textContent = t('ks_tap_min');
     c.classList.add('on');
   }
-  function ocultar() { $('card').classList.remove('on'); KS.showing = ''; if (KS.listo && !KS.enrol) hint('🙂 ' + t('ks_look')); }
+  /** Tocar la tarjeta: se va a la esquina para que el siguiente se acerque; tocarla otra vez la regresa al centro. */
+  function toggleMini() {
+    var c = $('card'); if (!c.classList.contains('on')) return;
+    var mini = c.classList.toggle('mini');
+    $('cTap').textContent = mini ? '' : t('ks_tap_min');
+    if (mini) { if (KS.foto) { var ph = $('fotoVista'); if (ph) ph.style.display = 'none'; hint('📸 ' + t('ks_tap_h')); } else hint('🙂 ' + t('ks_look')); }
+    KS.hideAt = Date.now() + (KS.d.segundos || 8) * 1000; if (KS.foto && KS.autoOff) KS.autoOff();
+  }
+  function ocultar() { $('card').classList.remove('on', 'mini'); KS.showing = ''; if (KS.listo && !KS.enrol) hint('🙂 ' + t('ks_look')); }
 
   /* ===== Administración: registrar rostros (con consentimiento), número de ponche y enlace de la pantalla ===== */
   function pintarAdmin() {
@@ -2225,6 +2271,7 @@ function run(fn, payload) {
   }
 
   window.onLangChange = function () { if (KS.d && KS.d.admin) pintarAdmin(); };
+  $('card').addEventListener('click', toggleMini); $('card').addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); toggleMini(); } });
   botonCodigo(); iniciar();
   </script>
 </body>
